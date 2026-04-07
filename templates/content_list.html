@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study materials · NeuroLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="app-layout">
+  <div class="background-animation" aria-hidden="true">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+      <a href="/dashboard"><i class="fas fa-th-large icon-left"></i> Dashboard</a>
+      <a href="/learn"><i class="fas fa-book-open icon-left"></i> Learn</a>
+      <a href="/content" class="active"><i class="fas fa-folder-open icon-left"></i> Content</a>
+      
+      <a href="/logout" class="btn btn-ghost btn-sm"><i class="fas fa-sign-out-alt icon-left"></i> Log out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','info') else 'info' }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <header class="page-header">
+      <h1 class="page-title"><i class="fas fa-folder-open icon-inline"></i> Study materials</h1>
+      <p class="page-subtitle">Your uploaded content. Open to read or start an adaptive study session.</p>
+    </header>
+
+
+    {% if content_list %}
+      <section class="card card-list">
+        {% for c in content_list %}
+          <div class="list-item">
+            <div class="list-item-main">
+              <span class="list-item-icon"><i class="fas fa-file-alt"></i></span>
+              <strong>{{ c.title or 'Untitled' }}</strong>
+              <span class="text-muted list-item-meta"> — {{ c.chunk_count or 0 }} chunks</span>
+            </div>
+            <div class="list-item-actions">
+              <a href="/content/{{ c.id }}?tab=study" class="btn btn-secondary btn-sm"><i class="fas fa-external-link-alt icon-left"></i> Open</a>
+              <a href="/study/{{ c.id }}?new=1" class="btn btn-primary btn-sm"><i class="fas fa-book-reader icon-left"></i> Study session</a>
+            </div>
+          </div>
+        {% endfor %}
+      </section>
+    {% else %}
+      <section class="card">
+        <div class="card-body text-center text-muted empty-state">
+          <p class="empty-state-icon"><i class="fas fa-folder-open"></i></p>
+          <p>No content yet. <a href="/learn"><i class="fas fa-upload icon-inline"></i> Upload your first PDF or TXT</a>.</p>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ content.title or 'Content' }} · NeuroLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="app-layout">
+  <div class="background-animation" aria-hidden="true">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+      <a href="/dashboard"><i class="fas fa-th-large icon-left"></i> Dashboard</a>
+      <a href="/learn"><i class="fas fa-book-open icon-left"></i> Learn</a>
+      <a href="/content" class="active"><i class="fas fa-folder-open icon-left"></i> Content</a>
+      
+      
+      <a href="/logout" class="btn btn-ghost btn-sm"><i class="fas fa-sign-out-alt icon-left"></i> Log out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','info') else 'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <header class="page-header">
+      <h1 class="page-title"><i class="fas fa-file-alt icon-inline"></i> {{ content.title or 'Untitled' }}</h1>
+      <nav class="breadcrumb">
+        <a href="/content"><i class="fas fa-arrow-left icon-inline"></i> Back to content</a>
+        <span class="breadcrumb-sep">·</span>
+        <a href="/study/{{ content.id }}?new=1" class="btn btn-primary btn-sm"><i class="fas fa-book-reader icon-left"></i> Start study session</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <header class="card-header"><i class="fas fa-align-left icon-left"></i> Content</header>
+      <div class="card-body">
+        {% for chunk in chunks %}
+          <article class="reading-panel reading-panel-inline">
+            <p class="chunk-text">{{ chunk.text_content or '—' }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

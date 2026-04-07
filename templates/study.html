@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study — {{ content.title or 'Content' }} Â· NeuroLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="app-layout">
+  <div class="background-animation" aria-hidden="true">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+      <a href="/dashboard"><i class="fas fa-th-large icon-left"></i> Dashboard</a>
+      <a href="/learn"><i class="fas fa-book-open icon-left"></i> Learn</a>
+      <a href="/content"><i class="fas fa-folder-open icon-left"></i> Content</a>
+      
+      <a href="/logout" class="btn btn-ghost btn-sm"><i class="fas fa-sign-out-alt icon-left"></i> Log out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','info') else 'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <header class="page-header">
+      <h1 class="page-title"><i class="fas fa-book-reader icon-inline"></i> Study session — {{ content.title or 'Content' }}</h1>
+    </header>
+
+    <section class="study-toolbar" aria-label="Session controls">
+      <div class="toolbar-group">
+        <span class="pomodoro-display" id="pomodoro">25:00</span>
+        <span class="text-muted toolbar-label">Pomodoro</span>
+      </div>
+      <div class="focus-indicator">
+        <span class="focus-dot" id="focus-dot" aria-hidden="true"></span>
+        <span id="focus-label">Tracking focus</span>
+      </div>
+      <div class="toolbar-group">
+        <label for="font-style" class="toolbar-label">Font style</label>
+        <select id="font-style" name="font_style" class="font-style-select" aria-label="Choose reading font">
+          <option value="default">Default (DM Sans)</option>
+          <option value="georgia">Georgia</option>
+          <option value="verdana">Verdana</option>
+          <option value="arial">Arial</option>
+          <option value="comic-sans">Comic Sans</option>
+          <option value="lexend">Lexend</option>
+          <option value="opendyslexic">OpenDyslexic</option>
+        </select>
+      </div>
+      <div class="toolbar-group">
+        <label for="lang-select" class="toolbar-label">Language</label>
+        <select id="lang-select" name="lang" class="font-style-select lang-select" aria-label="Choose language for text and read aloud">
+          <option value="en-US">English</option>
+          <option value="hi-IN">हिंदी (Hindi)</option>
+          <option value="te-IN">తెలుగు  (Telugu)</option>
+        </select>
+        <span id="translate-status" class="text-muted" style="font-size:0.85rem; margin-left:0.25rem;" aria-live="polite"></span>
+      </div>
+      <div class="toolbar-actions toolbar-actions-tts">
+        <label class="toolbar-label" for="focus-audio">Focus sound</label>
+        <select id="focus-audio" class="font-style-select" aria-label="Optional background focus audio">
+          <option value="off">Off</option>
+          <option value="white">White noise</option>
+          <option value="rain">Rain</option>
+          <option value="ambient">Ambient</option>
+        </select>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-focus-play" aria-label="Play focus sound" title="Play focus sound"><i class="fas fa-play"></i></button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-focus-pause" aria-label="Pause focus sound" title="Pause focus sound"><i class="fas fa-pause"></i></button>
+        <label class="toolbar-label" for="focus-audio-volume">Volume</label>
+        <input type="range" id="focus-audio-volume" min="0" max="100" value="50" aria-label="Focus audio volume">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-tts" aria-label="Start read aloud"><i class="fas fa-play icon-left"></i> Start</button>
+        <button type="button" class="btn btn-primary" id="btn-end-session">End session</button>
+      </div>
+    </section>
+
+    <div id="adhd-idle-modal" class="modal-overlay" role="dialog" aria-labelledby="adhd-idle-title" hidden style="display:none;">
+      <div class="modal-backdrop"></div>
+      <div class="modal-box">
+        <h2 id="adhd-idle-title" class="modal-title"><i class="fas fa-lightbulb icon-inline"></i> Quick recap</h2>
+        <p class="text-muted">You've been away a moment. Here's a quick recap from this chunk:</p>
+        <ul id="adhd-flashcard-list" class="flashcard-list"></ul>
+        <button type="button" class="btn btn-primary" id="adhd-idle-resume"><i class="fas fa-play icon-left"></i> Resume reading</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <header class="card-header">{{ content.title or 'Untitled' }}</header>
+      <div class="study-progress" aria-live="polite">
+        <span id="chunk-progress-text">Chunk <span id="chunk-current">1</span> of <span id="chunk-total">{{ chunks|length }}</span></span>
+        <span class="text-muted" id="chunk-word-count"></span>
+      </div>
+      <nav class="study-tabs" role="tablist" aria-label="Reading, summary, or quiz">
+        <button type="button" class="study-tab active" role="tab" aria-selected="true" data-tab="reading" id="study-tab-reading">Reading</button>
+        <button type="button" class="study-tab" role="tab" aria-selected="false" data-tab="summary" id="study-tab-summary">Summary</button>
+        <button type="button" class="study-tab" role="tab" aria-selected="false" data-tab="quiz" id="study-tab-quiz">Quiz {% if chunks_completed %}({{ chunks_completed|length }} unlocked){% endif %}</button>
+      </nav>
+      <div class="card-body content-font-default" id="study-reading-wrap">
+        <div id="study-panel-reading" class="study-content-panel active" role="tabpanel" aria-labelledby="study-tab-reading">
+          <div class="reading-panel" id="reading-panel">
+            {% for chunk in chunks %}
+              <article class="chunk" data-chunk-index="{{ chunk.chunk_index }}" data-word-count="{{ chunk.word_count or 0 }}" {% if not loop.first %}hidden{% endif %}>
+                <p class="chunk-text">{{ chunk.text_content or '—' }}</p>
+              </article>
+            {% endfor %}
+          </div>
+          <div class="study-chunk-actions" style="margin-top:1rem;">
+            <button type="button" class="btn btn-secondary" id="btn-prev-chunk" style="display:none;"><i class="fas fa-arrow-left icon-left"></i> Previous</button>
+            <button type="button" class="btn btn-primary" id="btn-next-chunk"><i class="fas fa-arrow-right icon-left"></i> Next chunk</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-rechunk" title="Get a simpler version of this chunk"><i class="fas fa-compress-arrows-alt icon-left"></i> Need simpler version</button>
+          </div>
+        </div>
+        <div id="study-panel-summary" class="study-content-panel" role="tabpanel" aria-labelledby="study-tab-summary" hidden>
+          <div class="reading-panel study-summary-panel">
+            {% if summaries %}
+              {% for s in summaries %}
+                <article class="summary-page-block">
+                  <p class="chunk-text">{{ s.summary_text or '—' }}</p>
+                </article>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted">No summaries yet for this content ({{ mode|capitalize }}). They are generated from the file; refresh or open this content from Learn to generate.</p>
+            {% endif %}
+          </div>
+        </div>
+        <div id="study-panel-quiz" class="study-content-panel" role="tabpanel" aria-labelledby="study-tab-quiz" hidden>
+          <div class="reading-panel">
+            {% if chunks_completed and quiz_by_chunk %}
+              {% for ci in chunks_completed|sort %}
+                {% set quiz = quiz_by_chunk.get(ci, []) %}
+                {% if quiz %}
+                  <article class="study-chunk-quiz" data-chunk-index="{{ ci }}">
+                    <h3 class="quiz-chunk-title">Quiz for Chunk {{ ci + 1 }}</h3>
+                    <form class="quiz-form study-quiz-form" data-content-id="{{ content.id }}" data-chunk-index="{{ ci }}">
+                      {% for q in quiz %}
+                        <div class="quiz-question" data-content-id="{{ content.id }}" data-question-id="{{ q.id }}" data-correct-answer="{{ q.correct_answer|e }}">
+                          <span class="quiz-question-type">{{ (q.question_type or 'mcq')|upper }}</span>
+                          <p class="quiz-q-text">{{ q.question_text }}</p>
+                          <ul class="quiz-options" data-question-id="{{ q.id }}" role="radiogroup" aria-required="true">
+                            {% for opt in (q.options_list or []) %}
+                              <li><label><input type="radio" name="q-{{ q.id }}" value="{{ opt|e }}"> {{ opt }}</label></li>
+                            {% endfor %}
+                          </ul>
+                          <div class="quiz-feedback" id="study-feedback-{{ q.id }}" aria-live="polite"></div>
+                        </div>
+                      {% endfor %}
+                      <div class="quiz-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Submit Chunk {{ ci + 1 }} quiz</button>
+                        <span class="quiz-submit-status" aria-live="polite"></span>
+                      </div>
+                    </form>
+                  </article>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              {% if chunks|length == 1 %}
+              <p class="text-muted">Complete this chunk with <strong>Finish reading</strong> to unlock its quiz.</p>
+              {% else %}
+              <p class="text-muted">Complete chunks to unlock quizzes. Use <strong>Next chunk</strong> to complete each chunk, or <strong>Finish reading</strong> on the last chunk.</p>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <input type="hidden" id="session-id" value="{{ session_id }}">
+    <input type="hidden" id="content-id" value="{{ content.id }}">
+    <input type="hidden" id="tts-speed" value="{{ (profile.get('customization') or {}).get('tts_speed', '0.9') }}">
+    <input type="hidden" id="focus-log-url" value="/api/focus">
+    <input type="hidden" id="session-end-url" value="/api/session_end">
+    <input type="hidden" id="session-report-url" value="/session/{{ session_id }}/report">
+    <script type="application/json" id="original-chunk-texts">{{ original_chunk_texts | tojson }}</script>
+    <script type="application/json" id="original-summary-texts">{{ original_summary_texts | tojson }}</script>
+
+  </main>
+
+  <script src="/static/js/study-page.js"></script>
+  <script src="/static/js/focus-tracking.js"></script>
+  <script src="/static/js/study.js"></script>
+</body>
+</html>

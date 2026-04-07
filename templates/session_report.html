@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session report · NeuroLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="app-layout">
+  <div class="background-animation" aria-hidden="true">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+      <a href="/dashboard" class="active"><i class="fas fa-th-large icon-left"></i> Dashboard</a>
+      <a href="/learn"><i class="fas fa-book-open icon-left"></i> Learn</a>
+      <a href="/content"><i class="fas fa-folder-open icon-left"></i> Content</a>
+      
+      
+      <a href="/logout" class="btn btn-ghost btn-sm"><i class="fas fa-sign-out-alt icon-left"></i> Log out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','info') else 'info' }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <header class="page-header">
+      <h1 class="page-title"><i class="fas fa-clipboard-list icon-inline"></i> Session report</h1>
+      <p class="page-subtitle">Session #{{ session_id }} — focus and adaptation summary.</p>
+    </header>
+
+    <section class="stats-grid" aria-label="Session stats">
+      <article class="stat-card">
+        <span class="stat-value">{{ gamification.points or 0 }}</span>
+        <span class="stat-label">Total points</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-value">{{ gamification.streak_days or 0 }}</span>
+        <span class="stat-label">Day streak</span>
+      </article>
+    </section>
+
+    <section class="card mb-2">
+      <header class="card-header"><i class="fas fa-crosshairs icon-left"></i> Focus summary</header>
+      <div class="card-body">
+        <p class="text-muted" style="margin-top:0;">Session focus and attention from this study session.</p>
+
+        <div class="focus-metrics mb-3">
+          <div class="focus-metric">
+            <span class="focus-metric-value">{{ (session_data.started_at or '—')[:19] }}</span>
+            <span class="focus-metric-label">Started</span>
+          </div>
+          <div class="focus-metric">
+            <span class="focus-metric-value">{{ (session_data.ended_at or '—')[:19] if session_data.ended_at else 'In progress' }}</span>
+            <span class="focus-metric-label">Ended</span>
+          </div>
+          <div class="focus-metric">
+            <span class="focus-metric-value">{{ (session_data.idle_seconds or 0)|int }}</span>
+            <span class="focus-metric-label">Idle (seconds)</span>
+          </div>
+          <div class="focus-metric">
+            <span class="focus-metric-value">{{ session_data.tab_switches or 0 }}</span>
+            <span class="focus-metric-label">Tab switches</span>
+          </div>
+        </div>
+
+        <div id="focus-heatmap-wrap" class="focus-heatmap-wrap mb-3" style="display:none;">
+          <p class="text-muted" style="font-size:0.9rem; margin-bottom:0.5rem;">Focus over time (green = focused, amber = tab away)</p>
+          <div id="focus-heatmap" class="focus-heatmap" aria-label="Focus timeline"></div>
+        </div>
+
+        <div class="focus-suggestions">
+          <h3 class="h4 mt-2 mb-1">Improvement suggestions</h3>
+          <ul class="focus-suggestions-list">
+            {% set idle = (session_data.idle_seconds or 0)|int %}
+            {% set tabs = session_data.tab_switches or 0 %}
+            {% if idle > 120 %}
+            <li><i class="fas fa-clock text-warning icon-inline"></i> High idle time ({{ idle }}s). Try shorter study blocks (e.g. 15–20 min) or take short breaks to stay focused.</li>
+            {% endif %}
+            {% if tabs > 5 %}
+            <li><i class="fas fa-window-restore text-warning icon-inline"></i> Many tab switches ({{ tabs }}). Close other tabs or use a dedicated study window to reduce distractions.</li>
+            {% endif %}
+            {% if idle <= 120 and tabs <= 5 and (idle > 0 or tabs > 0) %}
+            <li><i class="fas fa-check-circle text-success icon-inline"></i> Good focus this session. Keep study blocks focused and limit tab switching.</li>
+            {% endif %}
+            {% if idle == 0 and tabs == 0 %}
+            <li><i class="fas fa-info-circle text-info icon-inline"></i> No focus data recorded for this session. Next time, stay on the study page so we can track focus and suggest improvements.</li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <nav class="page-actions">
+      <a href="/dashboard" class="btn btn-primary">Back to dashboard</a>
+      <a href="/report/export" class="btn btn-secondary">Export progress report</a>
+    </nav>
+  </main>
+
+  <script type="application/json" id="focus-log-data">{{ focus_log_entries | tojson }}</script>
+  <script src="/static/js/session-report.js"></script>
+</body>
+</html>

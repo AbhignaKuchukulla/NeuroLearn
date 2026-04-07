@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · NeuroLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+</head>
+<body class="app-layout">
+  <div class="background-animation" aria-hidden="true">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+      <a href="/dashboard" class="active"><i class="fas fa-th-large icon-left"></i> Dashboard</a>
+      <a href="/learn"><i class="fas fa-book-open icon-left"></i> Learn</a>
+      <a href="/content"><i class="fas fa-folder-open icon-left"></i> Content</a>
+      
+      <a href="/logout" class="btn btn-ghost btn-sm"><i class="fas fa-sign-out-alt icon-left"></i> Log out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','info') else 'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <header class="page-header">
+      <h1 class="page-title"><i class="fas fa-th-large icon-inline"></i> Your learning dashboard</h1>
+      <p class="page-subtitle">Track focus patterns and recommendations.</p>
+    </header>
+
+    <section class="stats-grid" aria-label="Overview stats">
+      <article class="stat-card">
+        <span class="stat-icon"><i class="fas fa-tachometer-alt"></i></span>
+        <span class="stat-value">{% if base_reading_speed %}{{ "%.0f"|format(base_reading_speed) }}{% else %}—{% endif %}</span>
+        <span class="stat-label">Reading speed (wpm)</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon"><i class="fas fa-star"></i></span>
+        <span class="stat-value">{{ gamification.points or 0 }}</span>
+        <span class="stat-label">Points</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon"><i class="fas fa-fire"></i></span>
+        <span class="stat-value">{{ gamification.streak_days or 0 }}</span>
+        <span class="stat-label">Day streak</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon"><i class="fas fa-level-up-alt"></i></span>
+        <span class="stat-value">Level {{ gamification.level or 1 }}</span>
+        <span class="stat-label">Level</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon"><i class="fas fa-book"></i></span>
+        <span class="stat-value">{{ content_list|length }}</span>
+        <span class="stat-label">Study materials</span>
+      </article>
+    </section>
+
+    {% if gamification.badges %}
+    <section class="card mb-2">
+      <header class="card-header"><i class="fas fa-award icon-left"></i> Badges</header>
+      <div class="card-body">
+        <p class="text-muted" style="margin-bottom:0.5rem;">Earned from consistency, improvement, and focus.</p>
+        <div class="badges-inline">
+          {% if gamification.badges.get('consistency') %}<span class="badge badge-success"><i class="fas fa-fire icon-inline"></i> Consistency</span>{% endif %}
+          {% if gamification.badges.get('improvement') %}<span class="badge badge-success"><i class="fas fa-chart-line icon-inline"></i> Improvement</span>{% endif %}
+          {% if gamification.badges.get('focus') %}<span class="badge badge-success"><i class="fas fa-bullseye icon-inline"></i> Focus</span>{% endif %}
+          {% if not (gamification.badges.get('consistency') or gamification.badges.get('improvement') or gamification.badges.get('focus')) %}<span class="text-muted">Complete chunks and quizzes to earn badges.</span>{% endif %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+    <section class="card mb-2">
+      <header class="card-header"><i class="fas fa-clock icon-left"></i> Time spent per session</header>
+      <div class="card-body">
+        <div class="chart-container chart-container-sm">
+          <canvas id="dashboard-focus-chart" aria-label="Time spent per study session"></canvas>
+        </div>
+        <p id="dashboard-focus-caption" class="chart-caption text-muted">Duration of each study session in minutes. End a session from the study page to record time.</p>
+        <div id="dashboard-focus-empty" class="chart-empty text-muted text-center py-3" hidden>
+          No session data yet. Start a study session from <a href="/content">Content</a> and end it to see time here.
+        </div>
+      </div>
+    </section>
+
+    {% if chunk_completions or content_list %}
+    <section class="card mb-2">
+      <header class="card-header"><i class="fas fa-list-ol icon-left"></i> Time taken per chunk</header>
+      <div class="card-body">
+        <form method="get" action="{{ url_for('dashboard') }}" class="filter-bar mb-2" aria-label="Filter chunk completions">
+          <input type="hidden" name="limit_sessions" value="{{ filter_limit_sessions or 10 }}">
+          <input type="hidden" name="days_sessions" value="{{ filter_days_sessions or '' }}">
+          <label class="filter-label">Show</label>
+          <select name="limit_chunks" class="filter-select" onchange="this.form.submit()">
+            <option value="5" {{ 'selected' if (filter_limit_chunks or 20) == 5 else '' }}>5</option>
+            <option value="10" {{ 'selected' if (filter_limit_chunks or 20) == 10 else '' }}>10</option>
+            <option value="20" {{ 'selected' if (filter_limit_chunks or 20) == 20 else '' }}>20</option>
+            <option value="50" {{ 'selected' if (filter_limit_chunks or 20) == 50 else '' }}>50</option>
+          </select>
+          <span class="filter-label">entries</span>
+          <label class="filter-label ml-2">Content</label>
+          <select name="content_id_chunks" class="filter-select" onchange="this.form.submit()">
+            <option value="">All</option>
+            {% for c in content_list %}
+            <option value="{{ c.id }}" {{ 'selected' if filter_content_id_chunks == c.id else '' }}>{{ c.title or 'Content #' ~ c.id }}</option>
+            {% endfor %}
+          </select>
+        </form>
+        <p class="text-muted" style="margin-bottom:0.5rem; font-size:0.9rem;">Recent chunk completions (active reading time).</p>
+        {% if chunk_completions %}
+        <ul class="list-unstyled">
+          {% for cc in chunk_completions %}
+          <li class="list-item"><span>Content #{{ cc.content_id }} Chunk {{ cc.chunk_index + 1 }}</span> <span class="text-muted">{{ "%.0f"|format(cc.active_seconds or 0) }}s</span> {% if cc.expected_seconds %}<span class="text-muted">(expected ~{{ "%.0f"|format(cc.expected_seconds) }}s)</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">No chunk completions for the selected filter. Complete chunks in study sessions to see data.</p>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="card mb-2">
+      <header class="card-header"><i class="fas fa-lightbulb icon-left"></i> Study recommendations</header>
+      <div class="card-body">
+        <p class="text-muted">Recommendations are driven by your performance and focus data.</p>
+        {% if content_list %}
+          <p>You have <strong>{{ content_list|length }}</strong> material(s). <a href="/content">Open content</a> to start a study session.</p>
+        {% else %}
+          <p><a href="/learn">Upload your first PDF</a> to get started.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="card-header"><i class="fas fa-book-reader icon-left"></i> Recent study sessions</header>
+      <div class="card-body">
+        <form method="get" action="{{ url_for('dashboard') }}" class="filter-bar mb-2" aria-label="Filter sessions">
+          <input type="hidden" name="limit_chunks" value="{{ filter_limit_chunks or 20 }}">
+          <input type="hidden" name="content_id_chunks" value="{{ filter_content_id_chunks or '' }}">
+          <label class="filter-label">Show</label>
+          <select name="limit_sessions" class="filter-select" onchange="this.form.submit()">
+            <option value="5" {{ 'selected' if filter_limit_sessions == 5 else '' }}>5</option>
+            <option value="10" {{ 'selected' if filter_limit_sessions == 10 else '' }}>10</option>
+            <option value="20" {{ 'selected' if filter_limit_sessions == 20 else '' }}>20</option>
+            <option value="50" {{ 'selected' if filter_limit_sessions == 50 else '' }}>50</option>
+          </select>
+          <span class="filter-label">entries</span>
+          <label class="filter-label ml-2">Period</label>
+          <select name="days_sessions" class="filter-select" onchange="this.form.submit()">
+            <option value="" {{ 'selected' if not filter_days_sessions else '' }}>All time</option>
+            <option value="7" {{ 'selected' if filter_days_sessions == 7 else '' }}>Last 7 days</option>
+            <option value="14" {{ 'selected' if filter_days_sessions == 14 else '' }}>Last 14 days</option>
+            <option value="30" {{ 'selected' if filter_days_sessions == 30 else '' }}>Last 30 days</option>
+          </select>
+        </form>
+        <p class="text-muted" style="margin-top:0; margin-bottom:0.75rem; font-size:0.9rem;">Each row is one time you opened a study session from <a href="/content">Content</a>. Refreshing or opening study again creates a new session.</p>
+        {% if recent_sessions %}
+          <div class="card-body-list">
+            {% for s in recent_sessions %}
+              <div class="list-item">
+                <span>Session #{{ s.id }}</span>
+                <span class="text-muted">{{ s.started_at[:19] if s.started_at else '—' }}</span>
+                <span class="text-muted" style="font-size:0.85rem;">Idle {{ (s.idle_seconds or 0)|int }}s · {{ s.tab_switches or 0 }} tab switch{{ 'es' if (s.tab_switches or 0) != 1 else '' }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="list-item list-item-empty text-muted text-center">
+            No sessions yet. Start studying from <a href="/content">Content</a>.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <script type="application/json" id="dashboard-sessions-data">{{ (recent_sessions or []) | tojson }}</script>
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

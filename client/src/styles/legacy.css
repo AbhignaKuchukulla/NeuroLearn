@@ -1,0 +1,64 @@
+/* Legacy styles imported from static/css/index.css and static/css/style.css
+   Combined minimal set to preserve original look. */
+
+/* --- index.css (start) --- */
+:root {
+  --primary: #6d28d9;
+  --primary-light: #8b5cf6;
+  --secondary: #10b981;
+  --secondary-light: #34d399;
+  --dark: #1f2937;
+  --light: #f9fafb;
+  --gray: #6b7280;
+  --accent: #f59e0b;
+  --accent-light: #fbbf24;
+  --transition-slow: 1.2s;
+  --transition-medium: 0.8s;
+  --transition-fast: 0.4s;
+  --border-radius: 16px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 60px rgba(109, 40, 217, 0.15);
+}
+
+* { box-sizing: border-box; }
+
+body { font-family: 'DM Sans', sans-serif; background: linear-gradient(135deg, #f5f7ff 0%, #f0f4ff 50%, #eef2ff 100%); color: var(--dark); line-height: 1.6; }
+
+.app-layout { min-height: 100vh; display:flex; flex-direction:column; }
+.background-animation { position: fixed; top:0; left:0; width:100%; height:100%; z-index:-1; overflow:hidden; }
+.floating-shape { position:absolute; border-radius:50%; background:linear-gradient(45deg, var(--primary-light), var(--secondary-light)); opacity:0.1; filter:blur(40px); }
+.shape-1 { width:300px; height:300px; top:10%; left:5%; background: linear-gradient(45deg, #8b5cf6, #10b981); }
+.shape-2 { width:400px; height:400px; bottom:10%; right:5%; background: linear-gradient(45deg, #f59e0b, #8b5cf6); }
+.shape-3 { width:250px; height:250px; top:50%; left:80%; background: linear-gradient(45deg, #10b981, #f59e0b); }
+
+.app-header { padding:1.5rem 2rem; background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); border-bottom:1px solid rgba(109,40,217,0.1); position:sticky; top:0; z-index:100; }
+.app-header-inner { max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; }
+.app-brand { font-size:1.8rem; font-weight:700; color:var(--dark); text-decoration:none; display:flex; gap:0.5rem; }
+.app-nav { display:flex; gap:1rem; align-items:center; }
+
+.btn { padding:0.75rem 1.5rem; border-radius:50px; font-weight:600; border:none; cursor:pointer; }
+.btn-primary { background: linear-gradient(45deg, var(--primary), var(--primary-light)); color:white; }
+
+.app-main { flex:1; padding:2rem; max-width:1200px; margin:0 auto; width:100%; }
+
+/* --- index.css (end) --- */
+
+/* --- style.css (start) --- */
+:root { --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { font-family: var(--font-sans); }
+.container { max-width:1200px; margin:0 auto; padding:1.5rem; }
+.container-sm { max-width:600px; margin:0 auto; padding:1.5rem; }
+.app-nav a { padding:0.4rem 0.8rem; border-radius:0.5rem; color:var(--gray); font-weight:500; }
+.app-nav a:hover { color:var(--primary); background: rgba(109,40,217,0.08); }
+
+.page-title { font-size:1.5rem; font-weight:700; margin-bottom:1rem; }
+.card { border-radius: var(--border-radius); box-shadow: var(--shadow); background: var(--light); padding:1rem; }
+
+.form-group { margin-bottom:1rem; }
+.form-control { width:100%; padding:0.75rem; border-radius:0.5rem; border:1px solid #e2e8f0; }
+
+/* small helpers */
+.muted { color: var(--gray); }
+.grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+
+/* --- style.css (end) --- */

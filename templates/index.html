@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroLearn — Personalized Learning for ADHD & Dyslexia</title>
+  <meta name="description" content="Upload content, get summaries, take quizzes. Adaptive study with focus tracking and progress analytics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/index.css">
+</head>
+<body class="app-layout index-page">
+  <!-- Background Animation -->
+  <div class="background-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+
+  <!-- Neuron Animations -->
+  <div class="neuron-animation" id="neuron1"></div>
+  <div class="neuron-animation" id="neuron2"></div>
+  <div class="neuron-animation" id="neuron3"></div>
+
+  <header class="app-header index-header">
+    <div class="index-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+        <a href="/login" class="btn btn-ghost btn-sm"><i class="fas fa-sign-in-alt icon-left"></i> Log in</a>
+        <a href="/register" class="btn btn-primary btn-sm"><i class="fas fa-user-plus icon-left"></i> Get started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="index-main">
+    <div class="index-container">
+
+      <section class="index-hero" aria-labelledby="hero-heading">
+        <div class="index-hero-inner">
+          <h1 id="hero-heading" class="index-hero-title">Learn your way.<br><span class="text-primary">Adaptive</span> to you.</h1>
+          <p class="index-hero-subtitle">NeuroLearn helps you study with summaries, quizzes, and focus tracking—tuned for ADHD and dyslexia. Upload PDFs or text, get per-page summaries, and track your progress.</p>
+          <div class="index-hero-actions">
+            <a href="/register" class="btn btn-primary btn-lg"><i class="fas fa-rocket icon-left"></i> Start Now</a>
+            <a href="/login" class="btn btn-secondary btn-lg"><i class="fas fa-sign-in-alt icon-left"></i> Log in</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="index-features" aria-labelledby="features-heading">
+        <h2 id="features-heading" class="index-section-title">What you get</h2>
+        <div class="index-features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-file-alt"></i></div>
+            <h3 class="feature-title">Upload & organize</h3>
+            <p class="feature-desc">Upload PDF or TXT. Content is split into pages or stanzas so you can study in chunks.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-compress-arrows-alt"></i></div>
+            <h3 class="feature-title">Smart summaries</h3>
+            <p class="feature-desc">Automatic per-page or per-stanza summaries so you review key ideas without rereading everything.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-question-circle"></i></div>
+            <h3 class="feature-title">Quizzes</h3>
+            <p class="feature-desc">MCQ and True/False questions generated from your content. Immediate feedback and score tracking.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-chart-line"></i></div>
+            <h3 class="feature-title">Progress & focus</h3>
+            <p class="feature-desc">See quiz performance over time, session focus (idle & tab switches), and streaks.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fas fa-universal-access"></i></div>
+            <h3 class="feature-title">Accessibility</h3>
+            <p class="feature-desc">Learning modes (ADHD, Dyslexia, Combined), font choices, and optional read-aloud in multiple languages.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="index-cta" aria-labelledby="cta-heading">
+        <div class="index-cta-inner">
+          <h2 id="cta-heading" class="index-section-title">Ready to study smarter?</h2>
+          <p class="index-cta-text">Create an account and upload your first document in under a minute.</p>
+          <a href="/register" class="btn btn-primary btn-lg" style="background: white; color: var(--primary);"><i class="fas fa-user-plus icon-left"></i> Create your account</a>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="index-footer">
+      <div class="index-footer-inner">
+        <p class="index-footer-text"><i class="fas fa-brain icon-inline" aria-hidden="true"></i> NeuroLearn — personalized learning, one step at a time.</p>
+        <nav class="index-footer-links" aria-label="Footer navigation">
+          <a href="/login">Log in</a>
+          <a href="/register">Register</a>
+        </nav>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/static/js/index.js"></script>
+</body>
+</html>

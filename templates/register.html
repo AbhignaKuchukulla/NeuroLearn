@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create account · NeuroLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="app-layout">
+  <div class="background-animation" aria-hidden="true">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+      <a href="/login"><i class="fas fa-sign-in-alt icon-left"></i> Log in</a>
+      <a href="/register" class="active"><i class="fas fa-user-plus icon-left"></i> Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','info') else 'info' }}" role="alert"><i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'error' else 'info-circle' }} icon-inline"></i>{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="auth-page">
+      <div class="auth-box auth-box-wide">
+        <div class="auth-box-icon"><i class="fas fa-user-plus"></i></div>
+        <h1 class="auth-title">Create account</h1>
+        <p class="auth-subtitle">Register with your details and select your learning type so we can adapt content for you.</p>
+
+        <form method="post" action="/register" class="auth-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="username"><i class="fas fa-user icon-inline"></i> Username</label>
+              <input type="text" id="username" name="username" class="form-input" required autocomplete="username" placeholder="Choose a username" value="{{ request.form.username or '' }}" maxlength="64">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="full_name"><i class="fas fa-id-card icon-inline"></i> Full name</label>
+              <input type="text" id="full_name" name="full_name" class="form-input" required autocomplete="name" placeholder="Your full name" value="{{ request.form.full_name or '' }}" maxlength="128">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="email"><i class="fas fa-envelope icon-inline"></i> Email</label>
+              <input type="email" id="email" name="email" class="form-input" required autocomplete="email" placeholder="you@example.com" value="{{ request.form.email or '' }}">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mobile"><i class="fas fa-mobile-alt icon-inline"></i> Mobile</label>
+              <input type="tel" id="mobile" name="mobile" class="form-input" required autocomplete="tel" placeholder="Phone number" value="{{ request.form.mobile or '' }}" maxlength="24">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="learning_type"><i class="fas fa-graduation-cap icon-inline"></i> Learning type</label>
+            <select id="learning_type" name="learning_type" class="form-input" required aria-required="true">
+              <option value="">Select one</option>
+              <option value="adhd" {{ 'selected' if request.form.learning_type == 'adhd' else '' }}>ADHD</option>
+              <option value="dyslexia" {{ 'selected' if request.form.learning_type == 'dyslexia' else '' }}>Dyslexia</option>
+              <option value="both" {{ 'selected' if request.form.learning_type == 'both' else '' }}>Both</option>
+            </select>
+            <p class="form-hint">We use this to tailor summaries, chunk size, and accessibility options.</p>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="password"><i class="fas fa-lock icon-inline"></i> Password</label>
+              <input type="password" id="password" name="password" class="form-input" required autocomplete="new-password" placeholder="At least 8 characters" minlength="8">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirm_password"><i class="fas fa-lock icon-inline"></i> Confirm password</label>
+              <input type="password" id="confirm_password" name="confirm_password" class="form-input" required placeholder="Repeat password">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full"><i class="fas fa-user-plus icon-left"></i> Create account</button>
+        </form>
+
+        <p class="auth-footer">Already have an account? <a href="/login"><i class="fas fa-sign-in-alt icon-inline"></i> Log in</a></p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

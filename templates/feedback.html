@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback — {{ content.title or 'Content' }} · NeuroLearn</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+</head>
+<body class="app-layout">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+        <a href="/content"><i class="fas fa-folder-open icon-left"></i> Content</a>
+        <a href="/dashboard"><i class="fas fa-th-large icon-left"></i> Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','info') else 'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="auth-page">
+      <div class="auth-box auth-box-wide">
+        <h1 class="auth-title"><i class="fas fa-comment-dots icon-inline"></i> How was this material?</h1>
+        <p class="auth-subtitle">Your answers help us adapt future content. All three questions are required.</p>
+
+        <form method="post" action="" class="auth-form">
+          <div class="form-group">
+            <label class="form-label" for="understanding">1. How clear was your understanding?</label>
+            <select id="understanding" name="understanding" class="form-input" required>
+              <option value="">Select one</option>
+              <option value="Very clear" {{ 'selected' if existing and existing.understanding == 'Very clear' else '' }}>Very clear</option>
+              <option value="Somewhat clear" {{ 'selected' if existing and existing.understanding == 'Somewhat clear' else '' }}>Somewhat clear</option>
+              <option value="Not clear" {{ 'selected' if existing and existing.understanding == 'Not clear' else '' }}>Not clear</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="difficulty">2. How did you find the difficulty?</label>
+            <select id="difficulty" name="difficulty" class="form-input" required>
+              <option value="">Select one</option>
+              <option value="Too easy" {{ 'selected' if existing and existing.difficulty == 'Too easy' else '' }}>Too easy</option>
+              <option value="Appropriate" {{ 'selected' if existing and existing.difficulty == 'Appropriate' else '' }}>Appropriate</option>
+              <option value="Too difficult" {{ 'selected' if existing and existing.difficulty == 'Too difficult' else '' }}>Too difficult</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="engagement">3. How was your focus during learning?</label>
+            <select id="engagement" name="engagement" class="form-input" required>
+              <option value="">Select one</option>
+              <option value="Fully focused" {{ 'selected' if existing and existing.engagement == 'Fully focused' else '' }}>Fully focused</option>
+              <option value="Occasionally distracted" {{ 'selected' if existing and existing.engagement == 'Occasionally distracted' else '' }}>Occasionally distracted</option>
+              <option value="Mostly distracted" {{ 'selected' if existing and existing.engagement == 'Mostly distracted' else '' }}>Mostly distracted</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane icon-left"></i> Submit feedback</button>
+            <a href="{{ url_for('content_detail', content_id=content.id) }}" class="btn btn-secondary">Back to content</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

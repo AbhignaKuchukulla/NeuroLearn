@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn · NeuroLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="app-layout">
+  <div class="background-animation" aria-hidden="true">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+      <a href="/dashboard"><i class="fas fa-th-large icon-left"></i> Dashboard</a>
+      <a href="/learn" class="active"><i class="fas fa-book-open icon-left"></i> Learn</a>
+      <a href="/content"><i class="fas fa-folder-open icon-left"></i> Content</a>
+      
+      <a href="/logout" class="btn btn-ghost btn-sm"><i class="fas fa-sign-out-alt icon-left"></i> Log out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ('success','error','info') else 'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <header class="page-header">
+      <h1 class="page-title"><i class="fas fa-book-open icon-inline"></i> Learn</h1>
+      <p class="page-subtitle">Select content, then read summaries and take the quiz.</p>
+    </header>
+
+    <nav class="learn-tabs" role="tablist" aria-label="Learn sections">
+      <button type="button" class="learn-tab active" role="tab" aria-selected="true" data-tab="content" id="tab-content">Content</button>
+      <button type="button" class="learn-tab" role="tab" aria-selected="false" data-tab="summary" id="tab-summary">Summary</button>
+      <button type="button" class="learn-tab" role="tab" aria-selected="false" data-tab="quiz" id="tab-quiz">Quiz</button>
+    </nav>
+
+    <div id="learn-panel-content" class="learn-panel active" role="tabpanel" aria-labelledby="tab-content">
+      <section class="card mb-2">
+        <div class="card-body">
+          <p class="text-muted">Select one of your files to view summaries and take the quiz.</p>
+          <div class="content-selector">
+            {% for c in content_list %}
+              <a href="/learn?id={{ c.id }}" class="btn btn-sm {{ 'btn-primary' if content and content.id == c.id else 'btn-secondary' }}">{{ c.title or 'Untitled' }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% if content_list %}
+      <section class="card mb-2">
+        <header class="card-header">Your content</header>
+        <div class="card-body">
+          <p class="text-muted" style="margin-bottom:0.5rem;">Select a file to view summaries and quiz:</p>
+          <div class="content-selector">
+            {% for c in content_list %}
+              <a href="/learn?id={{ c.id }}" class="btn btn-sm {{ 'btn-primary' if content and content.id == c.id else 'btn-secondary' }}">{{ c.title or 'Untitled' }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+      {% if not content %}
+      <section class="card">
+        <div class="card-body text-center text-muted">
+          Upload a file above, then select it to see Summary and Quiz tabs.
+        </div>
+      </section>
+      {% endif %}
+    </div>
+
+    <div id="learn-panel-summary" class="learn-panel" role="tabpanel" aria-labelledby="tab-summary" hidden>
+      {% if content %}
+      <div class="layout-main content-font-{{ (profile.get('dyslexia_quiz') or {}).get('font_preference', 'default') }}">
+        <section class="card">
+          <header class="card-header"><i class="fas fa-compress-arrows-alt icon-left"></i> Summary ({{ mode|capitalize }}) — easy format</header>
+          <div class="card-body summary-easy">
+            {% if summaries %}
+              {% for s in summaries %}
+                <article class="summary-page-block summary-easy-block">
+                  <div class="summary-easy-text">{{ s.summary_text or '—' }}</div>
+                </article>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted">Generating summaries… Refresh in a moment, or ensure the file (PDF or TXT) is available.</p>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+      {% else %}
+      <section class="card">
+        <div class="card-body text-center text-muted">
+          Select content in the Content tab first to see summaries.
+        </div>
+      </section>
+      {% endif %}
+    </div>
+
+    <div id="learn-panel-quiz" class="learn-panel" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      {% if content %}
+      <div class="layout-main content-font-{{ (profile.get('dyslexia_quiz') or {}).get('font_preference', 'default') }}">
+        <section class="card">
+          <header class="card-header"><i class="fas fa-question-circle icon-left"></i> Quiz ({{ mode|capitalize }})</header>
+          <div class="card-body">
+            <p class="quiz-score-display" id="quiz-score">Score: <span id="quiz-correct">0</span> / <span id="quiz-total">{{ quiz|length }}</span></p>
+            {% if quiz %}
+              <form id="quiz-form" class="quiz-form">
+                {% for q in quiz %}
+                  <div class="quiz-question" data-content-id="{{ content.id }}" data-question-id="{{ q.id }}" data-correct-answer="{{ q.correct_answer|e }}">
+                    <span class="quiz-question-type">{{ q.question_type|upper }}</span>
+                    <p class="quiz-q-text">{{ q.question_text }}</p>
+                    <ul class="quiz-options" data-question-id="{{ q.id }}" role="radiogroup" aria-required="true" aria-label="Question {{ loop.index }} — select one answer">
+                      {% for opt in q.options_list %}
+                        <li>
+                          <label>
+                            <input type="radio" name="q{{ q.id }}" value="{{ opt }}" {{ 'required' if loop.first else '' }}>
+                            <span class="opt-text">{{ opt }}</span>
+                          </label>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                    <div class="quiz-feedback" id="feedback-{{ q.id }}" aria-live="polite"></div>
+                  </div>
+                {% endfor %}
+                <div class="quiz-actions">
+                  <button type="submit" class="btn btn-primary" id="quiz-submit">Submit quiz</button>
+                  <span id="quiz-submit-status" class="quiz-submit-status" aria-live="polite"></span>
+                </div>
+              </form>
+            {% else %}
+              <p class="text-muted">Quiz is generated from the summaries above. If summaries are empty, open Summary first or refresh.</p>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+      {% else %}
+      <section class="card">
+        <div class="card-body text-center text-muted">
+          Select content in the Content tab first to take the quiz.
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </main>
+
+  <!-- Quiz results modal -->
+  <div id="quiz-results-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quiz-results-title" aria-hidden="true" hidden>
+    <div class="modal-backdrop" id="quiz-results-backdrop"></div>
+    <div class="modal-box modal-quiz-results">
+      <div class="modal-quiz-results-header">
+        <button type="button" class="modal-close modal-close-top" id="quiz-results-close" aria-label="Close"><i class="fas fa-times"></i></button>
+        <div class="modal-quiz-results-badge-wrap">
+          <div class="modal-quiz-results-badge" id="quiz-results-badge">
+            <span class="modal-quiz-results-percent" id="quiz-results-percent">0%</span>
+          </div>
+        </div>
+        <h2 id="quiz-results-title" class="modal-quiz-results-title">Quiz complete</h2>
+        <p class="modal-quiz-results-score-text" id="quiz-results-score">0 / 0 correct</p>
+      </div>
+      <div class="modal-body modal-quiz-results-body">
+        <p class="quiz-results-message" id="quiz-results-message">—</p>
+        <div class="quiz-results-summary-heading"><i class="fas fa-list-check icon-inline"></i> Question breakdown</div>
+        <div class="quiz-results-summary" id="quiz-results-summary"></div>
+      </div>
+      <div class="modal-footer modal-quiz-results-footer">
+        <button type="button" class="btn btn-primary btn-block" id="quiz-results-dismiss"><i class="fas fa-check icon-left"></i> Close</button>
+      </div>
+    </div>
+  </div>
+
+  {% if content and quiz %}
+  <script type="application/json" id="learn-quiz-data">{{ {"contentId": content.id, "quizLength": quiz|length}|tojson }}</script>
+  {% endif %}
+  <script src="/static/js/learn.js"></script>
+  <script src="/static/js/upload.js"></script>
+</body>
+</html>

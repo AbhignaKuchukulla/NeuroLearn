@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reading speed assessment · NeuroLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .assessment-wrap { max-width: 42rem; margin: 0 auto; padding: 1.5rem; }
+    .assessment-timer { font-size: 1.5rem; font-weight: 600; color: var(--primary, #6d28d9); margin-bottom: 0.5rem; }
+    .assessment-text { font-size: 1.1rem; line-height: 1.7; color: var(--text, #1f2937); background: var(--card-bg, #fff); padding: 1.5rem; border-radius: 8px; margin: 1rem 0; }
+    .assessment-actions { margin-top: 1.5rem; }
+    .assessment-actions .btn { min-width: 12rem; }
+  </style>
+</head>
+<body class="app-layout">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="/" class="app-brand"><i class="fas fa-brain icon-inline"></i> Neuro<span>Learn</span></a>
+      <nav class="app-nav">
+        <span class="text-muted"><i class="fas fa-tachometer-alt icon-left"></i> Reading assessment</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="assessment-wrap">
+      <h1 class="page-title"><i class="fas fa-book-reader icon-inline"></i> Initial reading speed assessment</h1>
+      <p class="page-subtitle">Read the passage below at your normal pace. A timer started when this page loaded. When you finish reading, click <strong>Finish Reading</strong>. This helps us adapt content to your pace.</p>
+
+      <div class="assessment-timer" id="timer" aria-live="polite">0:00</div>
+      <p class="text-muted" id="timer-label">Active reading time (we pause when you leave the tab)</p>
+
+      <div class="assessment-text" id="sample-text">{{ sample_text }}</div>
+      <p class="text-muted"><strong>{{ word_count }}</strong> words</p>
+
+      <div class="assessment-actions">
+        <button type="button" class="btn btn-primary" id="btn-finish"><i class="fas fa-check icon-left"></i> Finish Reading</button>
+        <span id="status" class="text-muted" style="margin-left:1rem;" aria-live="polite"></span>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/assessment.js"></script>
+</body>
+</html>
